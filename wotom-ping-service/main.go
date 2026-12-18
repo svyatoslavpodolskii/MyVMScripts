@@ -100,6 +100,10 @@ func main() {
 	token := os.Getenv("PING_TOKEN")
 	origin := strings.TrimRight(os.Getenv("ALLOWED_ORIGIN"), "/")
 	cidrs := os.Getenv("PING_ALLOWED_CIDRS")
+	listenAddr := os.Getenv("LISTEN_ADDR")
+	if listenAddr == "" {
+		listenAddr = ":8080"
+	}
 	if len(token) < 32 || origin == "" || cidrs == "" {
 		fmt.Fprintln(os.Stderr, "set PING_TOKEN (32+ chars), ALLOWED_ORIGIN, and PING_ALLOWED_CIDRS")
 		os.Exit(1)
@@ -110,7 +114,7 @@ func main() {
 	s := &service{token: token, origin: origin, networks: networks, semaphore: make(chan struct{}, 4)}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/ping", s.handlePing)
-	server := &http.Server{Addr: ":8080", Handler: mux, ReadHeaderTimeout: 5*time.Second, ReadTimeout: 5*time.Second, WriteTimeout: 5*time.Second, IdleTimeout: 30*time.Second}
-	fmt.Println("ping service listening on :8080")
+	server := &http.Server{Addr: listenAddr, Handler: mux, ReadHeaderTimeout: 5*time.Second, ReadTimeout: 5*time.Second, WriteTimeout: 5*time.Second, IdleTimeout: 30*time.Second}
+	fmt.Printf("ping service listening on %s\n", listenAddr)
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) { fmt.Fprintln(os.Stderr, err); os.Exit(1) }
 }

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WoToM — полезные инструменты
 // @namespace    uplink-wotom-utilities
-// @version      1.2.0
+// @version      1.2.1
 // @description  Обновление карточки договора и диагностика доступности IP.
 // @author       Svyatoslav Podolskii
 // @homepageURL  https://github.com/svyatoslavpodolskii/MyVMScripts
@@ -22,6 +22,7 @@
   let pingDialog;
   let pingControllers = [];
   const configKey = 'wtu-ping-config';
+  const ipConfigKey = 'wtu-ping-targets';
   const maxSamples = 60;
 
   function activeTile(header) {
@@ -33,23 +34,17 @@
     return tiles.length === 1 ? tiles[0] : null;
   }
 
-  function visibleIp(element) {
-    return element?.textContent.trim().match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/)?.[0] || null;
-  }
-
-  function getPingTargets(button) {
-    const row = button.closest('[style*="table-row"]');
-    const switchIp = visibleIp(row?.querySelector('.pseudolink'));
-    const dialog = button.closest('.msgbboxClass');
-    const userIp = visibleIp(dialog?.querySelector('.userIPDiv')) || visibleIp(document.querySelector('.userIPDiv'));
-    return [
-      ...(switchIp ? [{ label: 'Коммутатор', ip: switchIp }] : []),
-      ...(userIp ? [{ label: 'Абонент', ip: userIp }] : [])
-    ];
-  }
-
   function savedConfig() {
     try { return JSON.parse(sessionStorage.getItem(configKey) || '{}'); } catch { return {}; }
+  }
+
+  function savedTargets() {
+    try { return JSON.parse(localStorage.getItem(ipConfigKey) || '{}'); } catch { return {}; }
+  }
+
+  function isValidIp(value) {
+    const parts = value.split('.');
+    return parts.length === 4 && parts.every(part => /^\d{1,3}$/.test(part) && Number(part) <= 255);
   }
 
   function stopPing() {
@@ -72,8 +67,9 @@
       .wtu-ping-head button { border:0; background:transparent; color:#555; font-size:22px; cursor:pointer; }
       .wtu-ping-config { display:grid; grid-template-columns:1fr; gap:7px; margin-bottom:12px; }
       .wtu-ping-config input { box-sizing:border-box; width:100%; padding:7px; border:1px solid #aaa; border-radius:4px; }
-      .wtu-ping-options { display:flex; flex-wrap:wrap; gap:12px; margin:10px 0; }
-      .wtu-ping-options label { white-space:nowrap; }
+      .wtu-ping-targets { display:grid; grid-template-columns:1fr; gap:7px; margin:10px 0; }
+      .wtu-ping-targets label { display:grid; grid-template-columns:115px 1fr; align-items:center; gap:8px; }
+      .wtu-ping-targets input { box-sizing:border-box; width:100%; padding:7px; border:1px solid #aaa; border-radius:4px; }
       .wtu-ping-status { min-height:20px; margin:9px 0; color:#555; }
       .wtu-ping-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:12px 0; }
       .wtu-ping-stat { padding:8px; border-radius:4px; background:#f2f5f8; }
@@ -157,18 +153,20 @@
 
   function openPing(button) {
     if (pingDialog) return;
-    const targets = getPingTargets(button);
-    if (!targets.length) { button.title = 'Не удалось определить IP коммутатора или абонента'; return; }
     addPingModalStyles();
     const config = savedConfig();
+    const targets = savedTargets();
     const backdrop = document.createElement('div');
     backdrop.className = 'wtu-ping-backdrop';
     backdrop.innerHTML = `
       <section class="wtu-ping-panel" role="dialog" aria-modal="true" aria-label="ICMP ping">
         <div class="wtu-ping-head"><span>Непрерывный ping</span><button type="button" aria-label="Закрыть">×</button></div>
         <div class="wtu-ping-config"><input class="wtu-ping-endpoint" type="url" placeholder="HTTPS-адрес сервиса ping" aria-label="Адрес сервиса"><input class="wtu-ping-token" type="password" placeholder="Токен доступа" aria-label="Токен доступа" autocomplete="off"></div>
-        <div class="wtu-ping-options"></div><button class="wtu-ping-action" type="button">Начать</button>
-        <div class="wtu-ping-status" role="status">Укажите адрес сервиса и токен.</div>
+        <div class="wtu-ping-targets">
+          <label>Коммутатор<input class="wtu-ping-switch-ip" type="text" inputmode="decimal" placeholder="Введите IP коммутатора"></label>
+          <label>Абонент<input class="wtu-ping-user-ip" type="text" inputmode="decimal" placeholder="Введите IP абонента"></label>
+        </div><button class="wtu-ping-action" type="button">Начать</button>
+        <div class="wtu-ping-status" role="status">Введите один или оба IP-адреса.</div>
         <div class="wtu-ping-stats"></div><canvas class="wtu-ping-chart" aria-label="График задержки"></canvas>
       </section>`;
     const panel = backdrop.querySelector('.wtu-ping-panel');
@@ -176,14 +174,17 @@
     const tokenInput = panel.querySelector('.wtu-ping-token');
     endpointInput.value = config.endpoint || '';
     tokenInput.value = config.token || '';
-    const options = panel.querySelector('.wtu-ping-options');
-    targets.forEach(target => {
-      const label = document.createElement('label');
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox'; checkbox.checked = true; checkbox.value = target.ip;
-      label.append(checkbox, ` ${target.label}: ${target.ip}`);
-      options.append(label);
-    });
+    const switchIpInput = panel.querySelector('.wtu-ping-switch-ip');
+    const userIpInput = panel.querySelector('.wtu-ping-user-ip');
+    switchIpInput.value = targets.switchIp || '';
+    userIpInput.value = targets.userIp || '';
+    const persistTargets = () => {
+      try {
+        localStorage.setItem(ipConfigKey, JSON.stringify({ switchIp: switchIpInput.value.trim(), userIp: userIpInput.value.trim() }));
+      } catch {}
+    };
+    switchIpInput.addEventListener('change', persistTargets);
+    userIpInput.addEventListener('change', persistTargets);
     document.body.append(backdrop);
     pingDialog = backdrop;
     const close = () => stopPing();
@@ -197,11 +198,16 @@
       if (pingTimer) return;
       const endpoint = endpointInput.value.trim();
       const token = tokenInput.value.trim();
-      const selected = targets.filter(target => [...options.querySelectorAll('input:checked')].some(input => input.value === target.ip));
-      if (!/^https:\/\//i.test(endpoint) || !token || !selected.length) {
-        panel.querySelector('.wtu-ping-status').textContent = 'Нужны HTTPS-адрес, токен и хотя бы один IP.';
+      const enteredTargets = [
+        { label: 'Коммутатор', ip: switchIpInput.value.trim() },
+        { label: 'Абонент', ip: userIpInput.value.trim() }
+      ].filter(target => target.ip);
+      const selected = enteredTargets.filter((target, index, all) => all.findIndex(other => other.ip === target.ip) === index);
+      if (!/^https:\/\//i.test(endpoint) || !token || !selected.length || selected.some(target => !isValidIp(target.ip))) {
+        panel.querySelector('.wtu-ping-status').textContent = 'Нужны HTTPS-адрес, токен и один или два корректных IPv4-адреса.';
         return;
       }
+      persistTargets();
       sessionStorage.setItem(configKey, JSON.stringify({ endpoint, token }));
       const series = selected.map(target => ({ ...target, samples: [] }));
       const action = event.currentTarget;
@@ -274,7 +280,7 @@
       const tile = activeTile(header);
       button.disabled = busy || !tile;
       button.title = tile ? `Обновить выбранный договор: ${tile.textContent.trim().replace(/\s+/g, ' ')}` : 'Откройте карточку и выберите договор';
-      const ipNode = [...dialog.querySelectorAll('.pseudolink')].find(node => visibleIp(node));
+      const ipNode = dialog.querySelector('.pseudolink');
       if (ipNode && !ipNode.parentElement.querySelector('.wtu-ping-button')) {
         const pingButton = document.createElement('button');
         pingButton.type = 'button'; pingButton.className = 'wtu-ping-button'; pingButton.textContent = 'Ping';

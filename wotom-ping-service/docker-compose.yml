@@ -6,6 +6,7 @@ services:
       PING_TOKEN: ${PING_TOKEN:?set PING_TOKEN in .env}
       ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:?set ALLOWED_ORIGIN in .env}
       PING_ALLOWED_CIDRS: ${PING_ALLOWED_CIDRS:?set PING_ALLOWED_CIDRS in .env}
+      LISTEN_ADDR: ":8080"
     ports:
       - "127.0.0.1:8787:8080"
     cap_drop:
