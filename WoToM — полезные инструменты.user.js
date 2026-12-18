@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WoToM — полезные инструменты
 // @namespace    uplink-wotom-utilities
-// @version      1.2.0
+// @version      1.2.2
 // @description  Обновление карточки договора и диагностика доступности IP.
 // @author       Svyatoslav Podolskii
 // @homepageURL  https://github.com/svyatoslavpodolskii/MyVMScripts
