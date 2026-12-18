@@ -1,13 +1,13 @@
 // ==UserScript==
 // @name         WoToM — полезные инструменты
 // @namespace    uplink-wotom-utilities
-// @version      1.2.4
+// @version      1.2.5
 // @description  Обновление активной карточки договора рядом с кнопкой закрытия окна.
 // @author       Svyatoslav Podolskii
 // @homepageURL  https://github.com/svyatoslavpodolskii/MyVMScripts
 // @supportURL   https://github.com/svyatoslavpodolskii/MyVMScripts/issues
-// @updateURL    https://raw.githubusercontent.com/svyatoslavpodolskii/MyVMScripts/main/WoToM%20%E2%80%94%20%D0%BF%D0%BE%D0%BB%D0%B5%D0%B7%D0%BD%D1%8B%D0%B5%20%D0%B8%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B.user.js
-// @downloadURL  https://raw.githubusercontent.com/svyatoslavpodolskii/MyVMScripts/main/WoToM%20%E2%80%94%20%D0%BF%D0%BE%D0%BB%D0%B5%D0%B7%D0%BD%D1%8B%D0%B5%20%D0%B8%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B.user.js
+// @updateURL    https://github.com/svyatoslavpodolskii/MyVMScripts/raw/refs/heads/main/WoToM%20%E2%80%94%20%D0%BF%D0%BE%D0%BB%D0%B5%D0%B7%D0%BD%D1%8B%D0%B5%20%D0%B8%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B.user.js
+// @downloadURL  https://github.com/svyatoslavpodolskii/MyVMScripts/raw/refs/heads/main/WoToM%20%E2%80%94%20%D0%BF%D0%BE%D0%BB%D0%B5%D0%B7%D0%BD%D1%8B%D0%B5%20%D0%B8%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B.user.js
 // @match        https://wotom.net/*
 // @run-at       document-end
 // @grant        none
