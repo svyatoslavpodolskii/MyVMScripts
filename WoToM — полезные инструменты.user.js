@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WoToM — полезные инструменты
 // @namespace    uplink-wotom-utilities
-// @version      1.2.3
+// @version      1.2.4
 // @description  Обновление активной карточки договора рядом с кнопкой закрытия окна.
 // @author       Svyatoslav Podolskii
 // @homepageURL  https://github.com/svyatoslavpodolskii/MyVMScripts
